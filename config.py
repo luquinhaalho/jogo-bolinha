@@ -1,0 +1,49 @@
+# config.py
+
+import pygame
+import math
+import random
+
+# --- Configurações Iniciais ---
+pygame.init()
+
+# --- Fator de Escala ---
+FATOR_ESCALA = 2.0
+LARGURA_BASE, ALTURA_BASE = 400, 300
+LARGURA, ALTURA = int(LARGURA_BASE * FATOR_ESCALA), int(ALTURA_BASE * FATOR_ESCALA)
+
+# --- Cores ---
+BRANCO = (255, 255, 255); PRETO = (0, 0, 0)
+VERMELHO = (220, 20, 60); AZUL_CLARO = (135, 206, 250)
+VERDE_CLARO = (144, 238, 144); ROXO = (148, 0, 211)
+AMARELO_VENENO = (200, 200, 0); AMARELO_ARMA_P1 = (255, 255, 0)
+CYAN_ARMA_P2 = (0, 255, 255)
+
+# --- Constantes da Física ---
+GRAVIDADE = 0.09 * FATOR_ESCALA
+ELASTICIDADE = 1.07
+VELOCIDADE_MINIMA = 0.5 * FATOR_ESCALA
+IMPULSO_MINIMO = 1 * FATOR_ESCALA
+IMPULSO_HORIZONTAL_NO_QUIQUE = 1 * FATOR_ESCALA
+VELOCIDADE_MAXIMA = 8 * FATOR_ESCALA
+FORCA_KNOCKBACK = 2.5 * FATOR_ESCALA
+FATOR_DAMPENING = 0.95
+
+# --- Relógio e FPS ---
+FPS = 90
+
+# --- Fontes ---
+FONTE_MENU = pygame.font.Font(None, int(38 * FATOR_ESCALA))
+FONTE_PADRAO = pygame.font.Font(None, int(28 * FATOR_ESCALA))
+FONTE_VIDA_BOLA = pygame.font.Font(None, int(22 * FATOR_ESCALA))
+
+# --- Constantes do Slow Motion ---
+DURACAO_SLOW_MOTION = 0.4 * FPS
+FATOR_SLOW_MOTION = 0.2
+
+# --- Constantes de Tamanho ---
+RAIO_BOLINHA = 20 * FATOR_ESCALA
+RAIO_ARMA = 8 * FATOR_ESCALA
+RAIO_CURTO = 35 * FATOR_ESCALA
+RAIO_MEDIO = 50 * FATOR_ESCALA
+GROSSURA_ARMA = max(1, int(20 * FATOR_ESCALA))
