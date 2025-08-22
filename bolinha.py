@@ -1,20 +1,30 @@
 # bolinha.py
-
 import pygame
-# Importa as constantes e as classes de armas
 from config import *
+# MUDANÇA: Não precisa mais importar as armas individuais aqui
 from armas import Espada, Lanca, Adaga, Foice
 
 class Bolinha:
-    def __init__(self, x, y, cor_bolinha, cor_arma, nome, tipo_arma):
-        self.pos = pygame.math.Vector2(x, y); self.raio = RAIO_BOLINHA; self.cor = cor_bolinha; self.nome = nome
-        self.vida_maxima = 100; self.vida_atual = 100
+    # --- MUDANÇA: O construtor agora recebe 'imagens_das_armas' ---
+    def __init__(self, x, y, cor_bolinha, cor_arma, nome, tipo_arma, imagens_das_armas):
+        self.pos = pygame.math.Vector2(x, y)
+        self.raio = RAIO_BOLINHA
+        self.cor = cor_bolinha
+        self.nome = nome
+        self.vida_maxima = 100
+        self.vida_atual = 100
         self.velocidade = pygame.math.Vector2(random.uniform(-2 * FATOR_ESCALA, 2 * FATOR_ESCALA), random.uniform(-2 * FATOR_ESCALA, 2 * FATOR_ESCALA))
-        self.aceleracao = pygame.math.Vector2(0, GRAVIDADE); self.elasticidade = ELASTICIDADE
+        self.aceleracao = pygame.math.Vector2(0, GRAVIDADE)
+        self.elasticidade = ELASTICIDADE
         mapa_armas = {"espada": Espada, "lança": Lanca, "adaga": Adaga, "foice": Foice}
-        self.arma = mapa_armas[tipo_arma](self, cor_arma)
-        self.imune_a_dano = False; self.tempo_imune = 0; self.DURACAO_IMUNIDADE = 0.5 * FPS
-        self.envenenado = False; self.ticks_restantes_veneno = 0; self.contador_tick_veneno = 0
+        # --- MUDANÇA: Passa o dicionário de imagens ao criar a arma ---
+        self.arma = mapa_armas[tipo_arma](self, cor_arma, imagens_das_armas)
+        self.imune_a_dano = False
+        self.tempo_imune = 0
+        self.DURACAO_IMUNIDADE = 0.5 * FPS
+        self.envenenado = False
+        self.ticks_restantes_veneno = 0
+        self.contador_tick_veneno = 0
 
     def update(self, fator_tempo):
         self.mover(fator_tempo)
@@ -56,19 +66,30 @@ class Bolinha:
     def logica_veneno(self, fator_tempo):
         self.contador_tick_veneno += 1 * fator_tempo
         if self.contador_tick_veneno >= FPS:
-            self.contador_tick_veneno = 0; self.sofrer_dano(1, ignora_imunidade=True)
+            self.contador_tick_veneno = 0
+            self.sofrer_dano(1, ignora_imunidade=True)
             self.ticks_restantes_veneno -= 1
             if self.ticks_restantes_veneno <= 0: self.envenenado = False
-    def parry(self): self.arma.parry()
+    
+    def parry(self):
+        self.arma.parry()
+
     def sofrer_dano(self, quantidade, ignora_imunidade=False):
         if self.imune_a_dano and not ignora_imunidade: return
         self.vida_atual = max(0, self.vida_atual - quantidade)
         if not ignora_imunidade:
-            self.imune_a_dano = True; self.tempo_imune = self.DURACAO_IMUNIDADE
+            self.imune_a_dano = True
+            self.tempo_imune = self.DURACAO_IMUNIDADE
+            
     def aplicar_veneno(self, limite_dano):
-        self.envenenado = True; self.ticks_restantes_veneno = limite_dano; self.contador_tick_veneno = 0
+        self.envenenado = True
+        self.ticks_restantes_veneno = limite_dano
+        self.contador_tick_veneno = 0
+
     def draw(self, tela):
         cor_atual = AMARELO_VENENO if self.envenenado else self.cor
-        pygame.draw.circle(tela, cor_atual, self.pos, self.raio); self.arma.draw(tela)
+        pygame.draw.circle(tela, cor_atual, self.pos, self.raio)
+        self.arma.draw(tela) # Agora vai chamar o novo método de desenhar com a imagem
         texto_vida = FONTE_VIDA_BOLA.render(str(int(self.vida_atual)), True, BRANCO)
-        rect_texto = texto_vida.get_rect(center=self.pos); tela.blit(texto_vida, rect_texto)
+        rect_texto = texto_vida.get_rect(center=self.pos)
+        tela.blit(texto_vida, rect_texto)
